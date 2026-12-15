@@ -17,6 +17,8 @@ import app.swapr.user.exception.NotFoundException;
 import app.swapr.user.exception.ValidationException;
 import app.swapr.user.model.City;
 import app.swapr.user.model.Profile;
+import app.swapr.user.repository.CategoryRepository;
+import app.swapr.user.repository.InterestRepository;
 import app.swapr.user.repository.ProfileRepository;
 import java.math.BigDecimal;
 import java.util.Optional;
@@ -46,12 +48,17 @@ class ProfileServiceImplTest {
   private CityService cityService;
 
   @Mock
-  private InterestService interestService;
+  private InterestRepository interestRepository;
+
+  @Mock
+  private CategoryRepository categoryRepository;
 
   private ProfileService profileService;
 
   @BeforeEach
   void setUp() {
+    InterestService interestService =
+        new InterestServiceImpl(interestRepository, categoryRepository, profileRepository);
     profileService = new ProfileServiceImpl(profileRepository, cityService, interestService);
   }
 
@@ -70,7 +77,7 @@ class ProfileServiceImplTest {
   @Test
   void getOrCreateReportsOnboardedWhenTheUserHasInterests() {
     when(profileRepository.findById(USER_ID)).thenReturn(Optional.of(blank()));
-    when(interestService.hasInterests(USER_ID)).thenReturn(true);
+    when(interestRepository.existsByUser(USER_ID)).thenReturn(true);
 
     assertThat(profileService.getOrCreate(USER_ID).onboarded()).isTrue();
   }
@@ -79,7 +86,7 @@ class ProfileServiceImplTest {
   void updateReportsOnboardedWhenTheUserHasInterests() {
     when(cityService.find(ZURICH.id())).thenReturn(Optional.of(ZURICH));
     when(profileRepository.findById(USER_ID)).thenReturn(Optional.of(blank()));
-    when(interestService.hasInterests(USER_ID)).thenReturn(true);
+    when(interestRepository.existsByUser(USER_ID)).thenReturn(true);
 
     assertThat(profileService.update(USER_ID, request("Ben", ZURICH.id().toString(), "40")).onboarded()).isTrue();
   }
