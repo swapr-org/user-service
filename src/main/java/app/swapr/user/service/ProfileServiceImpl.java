@@ -30,15 +30,18 @@ class ProfileServiceImpl implements ProfileService {
 
   private final ProfileRepository profileRepository;
   private final CityService cityService;
+  private final InterestService interestService;
 
-  ProfileServiceImpl(ProfileRepository profileRepository, CityService cityService) {
+  ProfileServiceImpl(ProfileRepository profileRepository, CityService cityService,
+      InterestService interestService) {
     this.profileRepository = profileRepository;
     this.cityService = cityService;
+    this.interestService = interestService;
   }
 
   @Override
   public ProfileResponse getOrCreate(UUID userId) {
-    return ProfileResponse.from(loadOrCreate(userId));
+    return ProfileResponse.from(loadOrCreate(userId), interestService.hasInterests(userId));
   }
 
   @Override
@@ -52,7 +55,7 @@ class ProfileServiceImpl implements ProfileService {
     }
     Profile updated = loadOrCreate(userId).replaced(displayName, city, radiusKm, Instant.now());
     profileRepository.save(updated);
-    return ProfileResponse.from(updated);
+    return ProfileResponse.from(updated, interestService.hasInterests(userId));
   }
 
   @Override

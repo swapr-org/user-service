@@ -45,11 +45,14 @@ class ProfileServiceImplTest {
   @Mock
   private CityService cityService;
 
+  @Mock
+  private InterestService interestService;
+
   private ProfileService profileService;
 
   @BeforeEach
   void setUp() {
-    profileService = new ProfileServiceImpl(profileRepository, cityService);
+    profileService = new ProfileServiceImpl(profileRepository, cityService, interestService);
   }
 
   @Test
@@ -61,7 +64,24 @@ class ProfileServiceImplTest {
     InOrder order = inOrder(profileRepository);
     order.verify(profileRepository).insertIfAbsent(USER_ID, 25);
     order.verify(profileRepository).findById(USER_ID);
-    assertThat(profile).isEqualTo(new ProfileResponse(USER_ID, null, 25, null));
+    assertThat(profile).isEqualTo(new ProfileResponse(USER_ID, null, 25, null, false));
+  }
+
+  @Test
+  void getOrCreateReportsOnboardedWhenTheUserHasInterests() {
+    when(profileRepository.findById(USER_ID)).thenReturn(Optional.of(blank()));
+    when(interestService.hasInterests(USER_ID)).thenReturn(true);
+
+    assertThat(profileService.getOrCreate(USER_ID).onboarded()).isTrue();
+  }
+
+  @Test
+  void updateReportsOnboardedWhenTheUserHasInterests() {
+    when(cityService.find(ZURICH.id())).thenReturn(Optional.of(ZURICH));
+    when(profileRepository.findById(USER_ID)).thenReturn(Optional.of(blank()));
+    when(interestService.hasInterests(USER_ID)).thenReturn(true);
+
+    assertThat(profileService.update(USER_ID, request("Ben", ZURICH.id().toString(), "40")).onboarded()).isTrue();
   }
 
   @Test
@@ -75,7 +95,7 @@ class ProfileServiceImplTest {
     assertThat(saved()).extracting(Profile::displayName, Profile::city, Profile::radiusKm)
         .containsExactly("Ben", ZURICH, 40);
     assertThat(updated).isEqualTo(
-        new ProfileResponse(USER_ID, "Ben", 40, new CityResponse(ZURICH.id(), "Zürich", "Zurich", "CH")));
+        new ProfileResponse(USER_ID, "Ben", 40, new CityResponse(ZURICH.id(), "Zürich", "Zurich", "CH"), false));
   }
 
   @Test
