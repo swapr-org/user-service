@@ -38,8 +38,8 @@ import org.mockito.junit.jupiter.MockitoExtension;
 class ProfileServiceImplTest {
 
   private static final UUID USER_ID = UUID.randomUUID();
-  private static final City ZURICH = new City(UUID.randomUUID(), "Zürich", "Zurich", "CH");
-  private static final City LONDON = new City(UUID.randomUUID(), "London", "England", "GB");
+  private static final City ZURICH = new City(UUID.randomUUID(), "Zürich", "Zurich", "CH", 47.36667, 8.55);
+  private static final City LONDON = new City(UUID.randomUUID(), "London", "England", "GB", 51.50853, -0.12574);
 
   @Mock
   private ProfileRepository profileRepository;
