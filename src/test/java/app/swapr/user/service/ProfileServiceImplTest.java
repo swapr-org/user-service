@@ -101,8 +101,9 @@ class ProfileServiceImplTest {
     verify(profileRepository).insertIfAbsent(USER_ID, 25);
     assertThat(saved()).extracting(Profile::displayName, Profile::city, Profile::radiusKm)
         .containsExactly("Ben", ZURICH, 40);
+    CityResponse city = new CityResponse(ZURICH.id(), "Zürich", "Zurich", "CH", 47.36667, 8.55);
     assertThat(updated).isEqualTo(
-        new ProfileResponse(USER_ID, "Ben", 40, new CityResponse(ZURICH.id(), "Zürich", "Zurich", "CH"), false));
+        new ProfileResponse(USER_ID, "Ben", 40, city, false));
   }
 
   @Test

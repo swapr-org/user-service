@@ -48,7 +48,8 @@ class CityServiceImplTest {
   void searchesByTrimmedLowercasedPrefixAndItsAccentFoldedForm(String query, String prefix, String folded) {
     when(cityRepository.searchByPrefix(prefix, folded)).thenReturn(List.of(ZURICH));
 
-    assertThat(cityService.search(query)).containsExactly(new CityResponse(ZURICH.id(), "Zürich", "Zurich", "CH"));
+    assertThat(cityService.search(query))
+        .containsExactly(new CityResponse(ZURICH.id(), "Zürich", "Zurich", "CH", 47.36667, 8.55));
   }
 
   @ParameterizedTest

@@ -50,10 +50,10 @@ YAML holds defaults only and reads every per-environment value from an environme
 
 User-service endpoints (all errors are Problem Details; validation errors add an `errors` array of `{field, message}`):
 
-- `GET /v1/users/me` returns the caller's own profile `{id, displayName, radiusKm, city}`, creating it on first use with radius 25 km and no name or city.
+- `GET /v1/users/me` returns the caller's own profile `{id, displayName, radiusKm, city}`, creating it on first use with radius 25 km and no name or city. A set city is `{id, name, region, countryCode, latitude, longitude}`, where the coordinates are its centre point.
 - `PUT /v1/users/me` with `{displayName, cityId, radiusKm}` replaces the caller's profile. The name is trimmed to 1–50 characters, `cityId` must be an existing city, and the radius is a whole number from 1 to 100.
 - `GET /v1/users/{id}` returns a public profile `{id, displayName, city: {name, region, countryCode}}`, or 404 until the user has set a name and city.
-- `GET /v1/cities?query=<text>` returns up to 10 cities `{id, name, region, countryCode}` whose name starts with the query, ignoring case and accents, largest first. The query must be at least 2 characters.
+- `GET /v1/cities?query=<text>` returns up to 10 cities `{id, name, region, countryCode, latitude, longitude}` whose name starts with the query, ignoring case and accents, largest first. The query must be at least 2 characters.
 - `DELETE /v1/users/me` hard-deletes the caller's profile and returns 204, also when nothing is stored. The integration suite calls it as each test user to clean up.
 
 ## City data
